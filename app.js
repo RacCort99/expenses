@@ -79,7 +79,7 @@ const cat = k => CATS[k] || CATS.other;
 const gcolor = k => GROUPS[cat(k).g].color;
 
 // ---------- Stato ----------
-const APP_VERSION = 11; // aumentala insieme a VERSION in sw.js
+const APP_VERSION = 12; // aumentala insieme a VERSION in sw.js
 const KEY = 'expenses-v1', OLD_KEY = 'gruzzolo-v1', DATA_VERSION = 5;
 // deleted: id → quando è stato cancellato; stamps: quando sono cambiati budget/entrate; local: impostazioni di questo dispositivo (non sincronizzate)
 const blank = () => ({ version: DATA_VERSION, transactions: [], budgets: {}, recurring: [], loans: [], funds: [], settings: {}, deleted: {}, stamps: {}, local: {} });
@@ -761,7 +761,15 @@ document.addEventListener('click', e => {
 // proprietario; uno spazio Famiglia lo vedono tutti i membri invitati.
 // In Firestore: spaces/{id} = { name, owner, members[], memberInfo{uid:{name,email}}, invite, v, z (dati compressi) }
 //               spaces/{id}/backups/{yyyy-mm-dd} = copia giornaliera (ultimi 60 giorni)
-const FIREBASE_CONFIG = null; // ← si incolla qui la configurazione del progetto Firebase
+// configurazione web del progetto Firebase (non è segreta: i dati li proteggono le regole in firestore.rules)
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCWYX6rRHNAcYRN9gdQzqYN8KfBJRZfg_w',
+  authDomain: 'expenses-cdd6c.firebaseapp.com',
+  projectId: 'expenses-cdd6c',
+  storageBucket: 'expenses-cdd6c.firebasestorage.app',
+  messagingSenderId: '29857988340',
+  appId: '1:29857988340:web:19f5a045ac63801d9ca8a1',
+};
 const FB_VER = '10.12.2';
 let FB = null, acctUser = null, unwatch = null;
 const syncOn = () => !!acct || !!db.local.syncUrl;
