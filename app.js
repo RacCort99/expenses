@@ -3,36 +3,75 @@
 
 // ---------- Gruppi e categorie ----------
 const GROUPS = {
-  food: { label: 'Cibo',          color: '#f2a900' },
-  home: { label: 'Casa & Rate',   color: '#c2410c' },
-  move: { label: 'Trasporti',     color: '#2563eb' },
-  me:   { label: 'Persona',       color: '#db2777' },
-  fun:  { label: 'Tempo libero',  color: '#0d9488' },
-  misc: { label: 'Altro',         color: '#78716c' },
-  inc:  { label: 'Entrate',       color: '#16a34a' },
+  food: { label: 'Cibo',          color: '#e3a008' },
+  home: { label: 'Casa & Rate',   color: '#e0663a' },
+  move: { label: 'Trasporti',     color: '#5b7cfa' },
+  me:   { label: 'Persona',       color: '#d6538c' },
+  fun:  { label: 'Tempo libero',  color: '#22a892' },
+  misc: { label: 'Altro',         color: '#8b8b94' },
+  inc:  { label: 'Entrate',       color: '#34a853' },
 };
 const CATS = {
-  groceries:     { label: 'Spesa',           emo: '🛒', g: 'food' },
-  restaurants:   { label: 'Ristoranti',      emo: '🍽️', g: 'food' },
-  fastfood:      { label: 'Fast food',       emo: '🍔', g: 'food' },
-  bar:           { label: 'Bar & Caffè',     emo: '☕', g: 'food' },
-  housing:       { label: 'Mutuo & Affitto', emo: '🏠', g: 'home' },
-  utilities:     { label: 'Bollette & Telefono', emo: '💡', g: 'home' },
-  loans:         { label: 'Prestiti & Rate', emo: '💳', g: 'home' },
-  fuel:          { label: 'Carburante',      emo: '⛽', g: 'move' },
-  car:           { label: 'Auto',            emo: '🚗', g: 'move' },
-  transit:       { label: 'Mezzi & Taxi',    emo: '🚇', g: 'move' },
-  health:        { label: 'Salute',          emo: '💊', g: 'me' },
-  wellness:      { label: 'Sport & Cura',    emo: '💪', g: 'me' },
-  shopping:      { label: 'Shopping',        emo: '🛍️', g: 'me' },
-  subscriptions: { label: 'Abbonamenti',     emo: '🔁', g: 'me' },
-  travel:        { label: 'Viaggi',          emo: '✈️', g: 'fun' },
-  leisure:       { label: 'Svago & Eventi',  emo: '🎟️', g: 'fun' },
-  gifts:         { label: 'Regali',          emo: '🎁', g: 'fun' },
-  other:         { label: 'Altro',           emo: '📦', g: 'misc' },
-  salary:        { label: 'Stipendio',       emo: '💼', g: 'inc', income: true },
-  income:        { label: 'Altre entrate',   emo: '💰', g: 'inc', income: true },
+  groceries:     { label: 'Spesa',           ic: 'cart', g: 'food' },
+  restaurants:   { label: 'Ristoranti',      ic: 'utensils', g: 'food' },
+  fastfood:      { label: 'Fast food',       ic: 'burger', g: 'food' },
+  bar:           { label: 'Bar & Caffè',     ic: 'coffee', g: 'food' },
+  housing:       { label: 'Mutuo & Affitto', ic: 'home', g: 'home' },
+  utilities:     { label: 'Bollette & Telefono', ic: 'bolt', g: 'home' },
+  loans:         { label: 'Prestiti & Rate', ic: 'card', g: 'home' },
+  fuel:          { label: 'Carburante',      ic: 'fuel', g: 'move' },
+  car:           { label: 'Auto',            ic: 'car', g: 'move' },
+  transit:       { label: 'Mezzi & Taxi',    ic: 'train', g: 'move' },
+  health:        { label: 'Salute',          ic: 'pill', g: 'me' },
+  wellness:      { label: 'Sport & Cura',    ic: 'dumbbell', g: 'me' },
+  shopping:      { label: 'Shopping',        ic: 'bag', g: 'me' },
+  subscriptions: { label: 'Abbonamenti',     ic: 'repeat', g: 'me' },
+  travel:        { label: 'Viaggi',          ic: 'plane', g: 'fun' },
+  leisure:       { label: 'Svago & Eventi',  ic: 'ticket', g: 'fun' },
+  gifts:         { label: 'Regali',          ic: 'gift', g: 'fun' },
+  other:         { label: 'Altro',           ic: 'box', g: 'misc' },
+  salary:        { label: 'Stipendio',       ic: 'briefcase', g: 'inc', income: true },
+  income:        { label: 'Altre entrate',   ic: 'coins', g: 'inc', income: true },
 };
+
+// ---------- Icone (linea sottile, 24x24) ----------
+const ICONS = {
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L22 7H6.2"/>',
+  utensils: '<path d="M4 2v7a3 3 0 0 0 6 0V2M7 2v20M18 22V2c-2.2 0-4 2.5-4 6.5 0 3 1.5 5 4 5"/>',
+  burger: '<path d="M4 10a8 6 0 0 1 16 0zM3 14h18M5 18h14a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3z"/>',
+  coffee: '<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM7 2v3M11 2v3M15 2v3"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
+  fuel: '<path d="M3 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v18M2 22h13M3 10h11M14 7l3.5 3.5V17a2 2 0 0 0 4 0V9.5L18 6"/>',
+  car: '<path d="M5 17h14M3 17v-4.5L5 8a2 2 0 0 1 1.8-1.2h10.4A2 2 0 0 1 19 8l2 4.5V17M6 17v2.5M18 17v2.5M7 13h.01M17 13h.01"/>',
+  train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M8.5 21 7 17M15.5 21 17 17M9 13.5h.01M15 13.5h.01"/>',
+  pill: '<path d="m10.5 20.5-7-7a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7zM7 10l7 7"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  bag: '<path d="M5 7h14l-1.2 13.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8zM9 7V5.5a3 3 0 0 1 6 0V7"/>',
+  repeat: '<path d="m17 2 3 3-3 3M3 11V9a4 4 0 0 1 4-4h13M7 22l-3-3 3-3M21 13v2a4 4 0 0 1-4 4H4"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2a1 1 0 0 0-1.1.5l-.3.5a1 1 0 0 0 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3a1 1 0 0 0 1.3.3l.5-.3a1 1 0 0 0 .5-1z"/>',
+  ticket: '<path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1zM14 5v2M14 11v2M14 17v2"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4"/>',
+  piggy: '<path d="M5 11a7 6 0 0 1 13-2h1.5a1.5 1.5 0 0 1 0 3H19a7 6 0 0 1-3 4.5V19h-3v-1.6a8 8 0 0 1-2 0V19H8v-2.4A6 6 0 0 1 5 11zM10 7.5h4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  pencil: '<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  graduation: '<path d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5"/>',
+  paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><path d="M8 14c0-2 2-4 4-4s4 2 4 4 1.5 3 1.5 4.5S16 21 14 21c-1 0-1.5-.5-2-.5s-1 .5-2 .5c-2 0-3.5-1-3.5-2.5S8 16 8 14z"/>',
+};
+const ico = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.box}</svg>`;
+for (const k in CATS) CATS[k].emo = ico(CATS[k].ic); // le schermate usano .emo: ora è l'icona
+const FUND_ICONS = ['piggy', 'shield', 'car', 'plane', 'gift', 'home', 'pill', 'bag', 'ticket', 'heart', 'graduation', 'paw', 'briefcase', 'box'];
+const fundIcon = f => f.icon || (f.category && CATS[f.category]?.ic) || 'piggy';
 const EXPENSE_CATS = Object.keys(CATS).filter(k => !CATS[k].income);
 const INCOME_CATS = Object.keys(CATS).filter(k => CATS[k].income);
 const EXPENSE_GROUPS = Object.keys(GROUPS).filter(g => g !== 'inc');
@@ -40,7 +79,7 @@ const cat = k => CATS[k] || CATS.other;
 const gcolor = k => GROUPS[cat(k).g].color;
 
 // ---------- Stato ----------
-const APP_VERSION = 9; // aumentala insieme a VERSION in sw.js
+const APP_VERSION = 10; // aumentala insieme a VERSION in sw.js
 const KEY = 'expenses-v1', OLD_KEY = 'gruzzolo-v1', DATA_VERSION = 5;
 // deleted: id → quando è stato cancellato; stamps: quando sono cambiati budget/entrate; local: impostazioni di questo dispositivo (non sincronizzate)
 const blank = () => ({ version: DATA_VERSION, transactions: [], budgets: {}, recurring: [], loans: [], funds: [], settings: {}, deleted: {}, stamps: {}, local: {} });
@@ -211,16 +250,16 @@ function drawPace(el, m) {
   const B = totalBudget();
   const max = Math.max(1, cur[upto], refs.length ? avg[n] : 0, B) * 1.08;
   const x = d => pl + (d - 1) / (n - 1) * (W - pl - pr), y = v => pt + (1 - Math.max(v, 0) / max) * (H - pt - pb);
-  let s = `<defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f59e0b" stop-opacity=".35"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>`;
+  let s = `<defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f5a524" stop-opacity=".35"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/></linearGradient></defs>`;
   const step = niceStep(max / 3);
   for (let v = 0; v <= max; v += step) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
   for (const d of [1, 8, 15, 22, n]) s += `<text x="${x(d)}" y="${H - 6}" text-anchor="middle">${d}</text>`;
   if (B) s += `<line x1="${pl}" x2="${W - pr}" y1="${y(B)}" y2="${y(B)}" stroke="var(--bad)" stroke-dasharray="2 4" stroke-width="1.5"/><text x="${W - pr}" y="${y(B) - 5}" text-anchor="end" style="fill:var(--bad)">budget ${short(B)}</text>`;
   if (refs.length) s += `<path d="${Array.from({ length: n }, (_, i) => (i ? 'L' : 'M') + x(i + 1) + ' ' + y(avg[i + 1])).join('')}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
   const line = Array.from({ length: upto }, (_, i) => (i ? 'L' : 'M') + x(i + 1) + ' ' + y(cur[i + 1])).join('');
-  s += `<path d="${line}L${x(upto)} ${y(0)}L${x(1)} ${y(0)}Z" fill="url(#pg)"/><path d="${line}" fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linejoin="round"/>`;
-  s += `<circle cx="${x(upto)}" cy="${y(cur[upto])}" r="4.5" fill="#ea580c" stroke="var(--card)" stroke-width="2"/>`;
-  s += `<g class="guide" style="display:none"><line y1="${pt}" y2="${H - pb}" stroke="var(--muted)" stroke-width="1"/><circle r="4" fill="#ea580c"/></g>`;
+  s += `<path d="${line}L${x(upto)} ${y(0)}L${x(1)} ${y(0)}Z" fill="url(#pg)"/><path d="${line}" fill="none" stroke="#f5a524" stroke-width="2.6" stroke-linejoin="round"/>`;
+  s += `<circle cx="${x(upto)}" cy="${y(cur[upto])}" r="4.5" fill="#f5a524" stroke="var(--card)" stroke-width="2"/>`;
+  s += `<g class="guide" style="display:none"><line y1="${pt}" y2="${H - pb}" stroke="var(--muted)" stroke-width="1"/><circle r="4" fill="#f5a524"/></g>`;
   s += `<rect data-pace x="${pl}" y="0" width="${W - pl - pr}" height="${H}" fill="transparent"/>`;
   el.innerHTML = `<svg width="${W}" height="${H}">${s}</svg>`;
   const ov = el.querySelector('[data-pace]'), g = el.querySelector('.guide'), [gl, gc] = g.children;
@@ -303,7 +342,7 @@ function viewHome() {
     const over = r.b && r.v > r.b, w = r.b ? Math.min(r.v / r.b, 1) : r.v / maxV;
     const c = gcolor(r.k);
     return `<button class="crow ${r.v <= 0 ? 'zero' : ''}" data-cat-open="${r.k}">
-      <span class="emo" style="background:${c}1f">${cat(r.k).emo}</span>
+      <span class="emo" style="color:${c};background:${c}1a">${cat(r.k).emo}</span>
       <span class="nm">${cat(r.k).label}</span>
       <span class="v num ${over ? 'bad' : ''}">${money(r.v, true)}${r.b ? ` <small>/ ${money(r.b, true)}</small>` : ''}</span>
       <span class="track"><i style="width:${Math.max(w, 0) * 100}%;background:${over ? 'var(--bad)' : c}"></i></span></button>`;
@@ -322,7 +361,7 @@ function viewHome() {
       <div class="card">
         <div class="card-head"><h2>Andamento del mese</h2></div>
         <div class="chart" id="paceChart"></div>
-        <div class="keys"><span style="--k:#ea580c">Questo mese</span><span class="dash" id="avgKey" style="--k:var(--muted)">Media mesi precedenti</span>${B ? '<span class="dash" style="--k:var(--bad)">Budget</span>' : ''}</div>
+        <div class="keys"><span style="--k:#f5a524">Questo mese</span><span class="dash" id="avgKey" style="--k:var(--muted)">Media mesi precedenti</span>${B ? '<span class="dash" style="--k:var(--bad)">Budget</span>' : ''}</div>
       </div>
     </div>
     <div class="grid two section">
@@ -367,13 +406,13 @@ function viewList() {
     }
     const c = cat(t.category);
     const refund = t.amount > 0 && !c.income;
-    html += `<button class="tx" data-edit="${t.id}"><span class="emo" style="background:${gcolor(t.category)}1f">${c.emo}</span>
+    html += `<button class="tx" data-edit="${t.id}"><span class="emo" style="color:${gcolor(t.category)};background:${gcolor(t.category)}1a">${c.emo}</span>
       <span class="mid"><span class="t">${esc(t.name || c.label)}</span><span class="s">${c.label}${t.recurringId ? ' · ricorrente' : ''}${refund ? ' · rimborso' : ''}</span></span>
       <span class="a num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${money(t.amount)}</span></button>`;
   }
   if (lastDay) html += '</div>';
   const months = [...new Set(db.transactions.map(t => t.date.slice(0, 7)))].sort().reverse();
-  const groupedOpts = Object.keys(GROUPS).map(g => `<optgroup label="${GROUPS[g].label}">${Object.keys(CATS).filter(k => CATS[k].g === g).map(k => `<option value="${k}" ${ui.cat === k ? 'selected' : ''}>${CATS[k].emo} ${CATS[k].label}</option>`).join('')}</optgroup>`).join('');
+  const groupedOpts = Object.keys(GROUPS).map(g => `<optgroup label="${GROUPS[g].label}">${Object.keys(CATS).filter(k => CATS[k].g === g).map(k => `<option value="${k}" ${ui.cat === k ? 'selected' : ''}>${CATS[k].label}</option>`).join('')}</optgroup>`).join('');
   $('#main').innerHTML = `
     <div class="head"><h1>Movimenti</h1></div>
     <div class="filters">
@@ -397,17 +436,17 @@ function viewBudget() {
   const groupsHtml = EXPENSE_GROUPS.map(g => {
     const ks = EXPENSE_CATS.filter(k => CATS[k].g === g), sub = ks.reduce((a, k) => a + (+db.budgets[k] || 0), 0);
     return `<div class="bgroup"><div class="bgroup-h" style="--c:${GROUPS[g].color}">${GROUPS[g].label}<span class="num">${sub ? money(sub, true) : '—'}</span></div>
-      ${ks.map(k => `<div class="brow"><span>${cat(k).emo}</span><div>${cat(k).label}${refs.length ? `<div class="hint">media ${money(Math.max(avg[k] || 0, 0), true)}</div>` : ''}</div>
+      ${ks.map(k => `<div class="brow"><span class="bico" style="color:${gcolor(k)}">${cat(k).emo}</span><div>${cat(k).label}${refs.length ? `<div class="hint">media ${money(Math.max(avg[k] || 0, 0), true)}</div>` : ''}</div>
       <input class="num" inputmode="decimal" data-bud="${k}" value="${db.budgets[k] ?? ''}" placeholder="—" aria-label="Budget ${cat(k).label}"></div>`).join('')}</div>`;
   }).join('');
   const tot = totalBudget(), inc = db.settings.incomeTarget;
   const recTot = -db.recurring.filter(r => r.active).reduce((a, r) => a + r.amount, 0);
   const recRows = db.recurring.slice().sort((a, b) => a.amount - b.amount).map(r => `<div class="rec2 ${r.active ? '' : 'off'}">
-      <span class="emo" style="background:${gcolor(r.category)}1f">${cat(r.category).emo}</span>
+      <span class="emo" style="color:${gcolor(r.category)};background:${gcolor(r.category)}1a">${cat(r.category).emo}</span>
       <span class="mid"><b>${esc(r.name)}</b><span class="s">${cat(r.category).label} · giorno ${r.day || 1}${r.active ? '' : ' · sospesa'}</span></span>
       <span class="amt num">${money(-r.amount)}</span>
-      <button class="x" data-rtoggle="${r.id}" title="${r.active ? 'Sospendi' : 'Riattiva'}" aria-label="${r.active ? 'Sospendi' : 'Riattiva'} ${esc(r.name)}">${r.active ? '⏸' : '▶'}</button>
-      <button class="x" data-redit="${r.id}" title="Modifica" aria-label="Modifica ${esc(r.name)}">✏️</button>
+      <button class="x" data-rtoggle="${r.id}" title="${r.active ? 'Sospendi' : 'Riattiva'}" aria-label="${r.active ? 'Sospendi' : 'Riattiva'} ${esc(r.name)}">${ico(r.active ? 'pause' : 'play')}</button>
+      <button class="x" data-redit="${r.id}" title="Modifica" aria-label="Modifica ${esc(r.name)}">${ico('pencil')}</button>
     </div>`).join('');
   $('#main').innerHTML = `
     <div class="head"><h1>Budget</h1></div>
@@ -423,7 +462,7 @@ function viewBudget() {
         <p class="note" style="margin-top:-6px">Vengono registrate da sole ogni mese, nel giorno indicato.</p>
         <div class="recs">${recRows || '<p class="muted">Nessuna spesa ricorrente.</p>'}</div>
         <button class="btn" id="recAdd" style="margin-top:12px">+ Aggiungi spesa fissa</button>
-        <p class="note">✏️ per modificare o eliminare, ⏸ per sospendere senza cancellare.</p>
+        <p class="note">La matita apre la modifica, la pausa sospende la voce senza cancellarla.</p>
       </div>
     </div>`;
   document.querySelectorAll('[data-bud]').forEach(i => i.onchange = () => {
@@ -564,7 +603,7 @@ function viewLoans() {
       <div class="lmeta"><span>${Math.round(s.pct * 100)}% ${isDebt ? 'pagato' : 'ricevuto'}</span><span>${s.last ? 'ultima rata ' + fmtDate(s.last.date, { month: 'short', year: 'numeric' }) : 'nessuna rata pianificata'}</span></div>
       ${s.next ? `<div class="lnext">
           <span>${od ? `<b class="bad">${od} ${od === 1 ? 'rata scaduta' : 'rate scadute'}</b> · ` : ''}Prossima: <b class="num">${money(s.next.amount)}</b> · ${fmtDate(s.next.date)}</span>
-          <button class="btn sm" data-pay="${l.id}">✓ ${isDebt ? 'Pagata' : 'Ricevuta'}</button></div>` : s.remaining > 0 ? '' : '<div class="lnext"><b class="pos">Chiuso 🎉</b></div>'}
+          <button class="btn sm" data-pay="${l.id}">${ico('check')} ${isDebt ? 'Pagata' : 'Ricevuta'}</button></div>` : s.remaining > 0 ? '' : '<div class="lnext"><b class="pos">Chiuso</b></div>'}
     </div>`;
   };
   $('#main').innerHTML = `
@@ -627,7 +666,7 @@ function viewLoan() {
       <span class="nr">#${i.n}</span>
       <input type="date" data-f="date" value="${i.date}" aria-label="Data rata ${i.n}">
       <input class="num" data-f="amount" inputmode="decimal" value="${String(i.amount).replace('.', ',')}" aria-label="Importo rata ${i.n}">
-      <button class="doc ${i.doc ? 'on' : ''}" data-f="doc" title="Ricevuta salvata">📄</button>
+      <button class="doc ${i.doc ? 'on' : ''}" data-f="doc" title="Ricevuta salvata">${ico('file')}</button>
     </div>`;
   }).join('');
   const nPaid = s.inst.filter(i => i.paid).length;
@@ -639,7 +678,7 @@ function viewLoan() {
         <div class="big num">${money(s.remaining)} <small>di ${money(l.total, true)}</small></div>
         <div class="meter"><i style="width:${s.pct * 100}%"></i></div>
         <div class="meta"><span>${Math.round(s.pct * 100)}% · ${nPaid} rate su ${s.inst.length}</span><span>${s.last ? 'fine ' + fmtDate(s.last.date, { month: 'long', year: 'numeric' }) : ''}</span></div>
-        ${s.unscheduled > 0.01 ? `<div class="meta"><span>⚠️ ${money(s.unscheduled)} non coperti da rate pianificate</span></div>` : ''}
+        ${s.unscheduled > 0.01 ? `<div class="meta"><span>${money(s.unscheduled)} non coperti da rate pianificate</span></div>` : ''}
       </div>
       <div class="card">
         <div class="card-head"><h2>Dettagli</h2></div>
@@ -655,7 +694,7 @@ function viewLoan() {
       <div class="card-head"><h2>Rate</h2>
         <span class="sub">${s.overdue.length ? `<button class="btn sm" id="payLate">✓ Segna le ${s.overdue.length} scadute come ${isDebt ? 'pagate' : 'ricevute'}</button>` : ''}</span></div>
       ${nPaid ? `<button class="linkbtn" id="togglePaid">${showAll ? 'Nascondi' : 'Mostra'} le ${nPaid} rate già ${isDebt ? 'pagate' : 'ricevute'}</button>` : ''}
-      <div class="insts">${rows || `<p class="muted">${s.inst.length ? 'Tutte le rate sono ' + (isDebt ? 'pagate' : 'ricevute') + ' 🎉' : 'Nessuna rata pianificata.'}</p>`}</div>
+      <div class="insts">${rows || `<p class="muted">${s.inst.length ? 'Tutte le rate sono ' + (isDebt ? 'pagate' : 'ricevute') : 'Nessuna rata pianificata.'}</p>`}</div>
       <div class="addinst">
         <span class="note">Aggiungi rate mensili:</span>
         <input id="aiCount" class="num" inputmode="numeric" placeholder="n°" aria-label="Numero di rate">
@@ -730,7 +769,7 @@ function b64dec(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').
 function ago(ts) { const s = (Date.now() - ts) / 1000; if (s < 60) return 'adesso'; if (s < 3600) return Math.round(s / 60) + ' min fa'; return new Date(ts).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
 function syncText() {
   if (syncState.s === 'busy') return 'Sincronizzazione…';
-  if (syncState.s === 'error') return '⚠️ ' + esc(syncState.msg);
+  if (syncState.s === 'error') return 'Errore: ' + esc(syncState.msg);
   return db.local.lastSync ? '✓ Sincronizzato ' + ago(db.local.lastSync) : 'In attesa…';
 }
 function setSync(s, msg = '') {
@@ -918,8 +957,8 @@ function out_(obj) {
 
 // ---------- Risparmi ----------
 // settings.savings = { balance, at }  (saldo del conto risparmi, inserito a mano)
-// funds: [{ id, name, emo, target, due: 'YYYY-MM' | '', allocated, category, updated }]
-const FUND_COLORS = ['#f59e0b', '#0d9488', '#2563eb', '#db2777', '#7c3aed', '#16a34a', '#ea580c', '#0891b2', '#b45309', '#64748b'];
+// funds: [{ id, name, icon, target, due: 'YYYY-MM' | '', allocated, category, updated }]
+const FUND_COLORS = ['#f59e0b', '#0d9488', '#2563eb', '#db2777', '#7c3aed', '#16a34a', '#f5a524', '#0891b2', '#b45309', '#64748b'];
 const fundColor = f => FUND_COLORS[Math.abs([...f.id].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)) % FUND_COLORS.length];
 const monthsUntil = due => { if (!due) return null; const [y, m] = due.split('-').map(Number), n = new Date(); return (y * 12 + m) - (n.getFullYear() * 12 + n.getMonth() + 1); };
 const dueLabel = due => due ? new Date(+due.slice(0, 4), +due.slice(5, 7) - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) : '';
@@ -949,9 +988,9 @@ function fundSuggestions() {
   const linked = new Set(db.funds.map(f => f.category).filter(Boolean));
   const names = { travel: 'Viaggi', gifts: 'Regali', car: 'Auto (assicurazione, bollo, manutenzione)', health: 'Salute', shopping: 'Acquisti importanti' };
   const out = Object.keys(names).filter(k => !linked.has(k) && (year[k] || 0) >= 150)
-    .map(k => ({ key: k, name: names[k], emo: cat(k).emo, category: k, yearly: year[k], monthly: year[k] / 12 }));
+    .map(k => ({ key: k, name: names[k], icon: CATS[k].ic, category: k, yearly: year[k], monthly: year[k] / 12 }));
   const avg = avgSaving();
-  if (avg && !db.funds.some(f => /emergen/i.test(f.name))) out.unshift({ key: 'emergency', name: 'Fondo emergenza', emo: '🛟', category: '', target: Math.round(avg.expense * 3 / 100) * 100, monthly: 0 });
+  if (avg && !db.funds.some(f => /emergen/i.test(f.name))) out.unshift({ key: 'emergency', name: 'Fondo emergenza', icon: 'shield', category: '', target: Math.round(avg.expense * 3 / 100) * 100, monthly: 0 });
   return out;
 }
 function savingsState() {
@@ -969,13 +1008,13 @@ function viewSavings() {
   const card = f => {
     const c = fundColor(f), pct = f.target ? Math.min(f.allocated / f.target, 1) : null, n = fundNeed(f), mLeft = monthsUntil(f.due);
     const done = f.target && f.allocated >= f.target;
-    const meta = done ? '<b class="pos">Obiettivo raggiunto 🎉</b>'
+    const meta = done ? '<b class="pos">Obiettivo raggiunto</b>'
       : f.target && f.due ? (mLeft < 0 ? `<b class="bad">Scaduto a ${dueLabel(f.due)}</b>` : `<b>${money(n, true)}/mese</b> fino a ${dueLabel(f.due)}`)
       : f.target ? `mancano ${money(f.target - f.allocated, true)}` : 'senza obiettivo';
     return `<div class="card fund" style="--fc:${c}">
-      <div class="fh"><span class="emo" style="background:${c}22">${esc(f.emo || '💰')}</span>
+      <div class="fh"><span class="emo" style="color:${c};background:${c}1a">${ico(fundIcon(f))}</span>
         <div class="fn"><b>${esc(f.name)}</b><span>${f.category ? cat(f.category).label : 'Fondo'}${f.due ? ' · entro ' + dueLabel(f.due) : ''}</span></div>
-        <button class="x" data-fedit="${f.id}" aria-label="Modifica ${esc(f.name)}">✏️</button></div>
+        <button class="x" data-fedit="${f.id}" aria-label="Modifica ${esc(f.name)}">${ico('pencil')}</button></div>
       <div class="famt num"><b>${money(f.allocated, true)}</b>${f.target ? ` <small>di ${money(f.target, true)}</small>` : ''}</div>
       ${pct != null ? `<div class="lbar"><i style="width:${pct * 100}%;background:${c}"></i></div>` : ''}
       <div class="lmeta"><span>${pct != null ? Math.round(pct * 100) + '%' : ''}</span><span>${meta}</span></div>
@@ -993,7 +1032,7 @@ function viewSavings() {
     </div>
     <p class="note ${diff >= 0 ? '' : 'bad'}">${need === 0 ? 'Aggiungi un obiettivo con una scadenza a un fondo per sapere quanto mettere da parte ogni mese.'
       : diff >= 0 ? `✓ Ci stai dentro: dopo gli obiettivi ti avanzano circa <b>${money(diff, true)}/mese</b>.`
-      : `⚠️ Ti mancano circa <b>${money(-diff, true)}/mese</b>: allunga qualche scadenza, riduci un obiettivo o taglia una categoria di spesa.`}</p>
+      : `Ti mancano circa <b>${money(-diff, true)}/mese</b>: allunga qualche scadenza, riduci un obiettivo o taglia una categoria di spesa.`}</p>
     <p class="note">Entrate e spese variabili sono la media degli ultimi ${avg.months} mesi; le spese fisse sono quelle ricorrenti attive in Budget. Se hai rate o spese fisse che non sono lì, aggiungile per una stima più giusta.</p>`;
   } else est = `<p class="note">Registra le entrate (lo stipendio) per qualche mese e qui vedrai quanto risparmi in media e quanto avrai tra 6 e 12 mesi.</p>`;
 
@@ -1003,7 +1042,7 @@ function viewSavings() {
       <div class="card hero">
         <div class="lbl">Sul conto risparmi</div>
         <div class="big num">${st.has ? money(st.balance) : '—'}</div>
-        <div class="meta"><span>${st.has ? 'aggiornato ' + ago(st.at) : 'inserisci il saldo per iniziare'}</span><button class="btn sm hero-btn" id="svBal">${st.has ? '✏️ Aggiorna saldo' : 'Inserisci saldo'}</button></div>
+        <div class="meta"><span>${st.has ? 'aggiornato ' + ago(st.at) : 'inserisci il saldo per iniziare'}</span><button class="btn sm hero-btn" id="svBal">${st.has ? 'Aggiorna saldo' : 'Inserisci saldo'}</button></div>
         ${st.has ? `<div class="share hero-share">${seg}</div>
         <div class="hero-stats"><div><span>Assegnati ai fondi</span><b class="num">${money(st.allocated, true)}</b></div><div><span>${st.free >= 0 ? 'Liberi' : 'Assegnati in più'}</span><b class="num">${money(Math.abs(st.free), true)}</b></div></div>` : ''}
       </div>
@@ -1014,11 +1053,11 @@ function viewSavings() {
     </div>
     ${st.has && st.free < -0.005 ? `<p class="note bad section">Hai assegnato ai fondi ${money(-st.free)} in più di quello che c'è sul conto: aggiorna il saldo o togli soldi da qualche fondo.</p>` : ''}
     <div class="sec-row"><h2 class="sec">I tuoi fondi</h2><span class="grow"></span>
-      ${st.free > 0.5 && funds.some(f => f.target && f.allocated < f.target) ? `<button class="btn sm" id="svDist">⚡ Distribuisci i ${money(st.free, true)} liberi</button>` : ''}
+      ${st.free > 0.5 && funds.some(f => f.target && f.allocated < f.target) ? `<button class="btn sm" id="svDist">${ico('zap')} Distribuisci i ${money(st.free, true)} liberi</button>` : ''}
       <button class="btn sm" id="svNew">+ Nuovo fondo</button></div>
     ${funds.length ? `<div class="grid two">${funds.map(card).join('')}</div>` : `<div class="card empty"><p>Nessun fondo ancora.</p><p>Crea un fondo per ogni cosa per cui metti da parte (viaggi, regali, auto, emergenze…) oppure parti dai suggerimenti qui sotto.</p></div>`}
     ${sugg.length ? `<h2 class="sec">Suggerimenti dai tuoi dati</h2><div class="card">${sugg.map(s => `<div class="sugg">
-        <span class="emo">${s.emo}</span>
+        <span class="emo">${ico(s.icon)}</span>
         <span class="mid"><b>${esc(s.name)}</b><span class="s">${s.key === 'emergency' ? `3 mesi delle tue spese medie: ${money(s.target, true)}` : `negli ultimi 12 mesi ${money(s.yearly, true)} → ${money(s.monthly, true)}/mese`}</span></span>
         <button class="btn sm" data-sugg="${s.key}">Crea fondo</button></div>`).join('')}</div>` : ''}`;
 
@@ -1062,7 +1101,7 @@ function viewSavings() {
   document.querySelectorAll('[data-sugg]').forEach(b => b.onclick = () => {
     const s = sugg.find(x => x.key === b.dataset.sugg); if (!s) return;
     const due = s.key === 'emergency' ? '' : addMonths(ym(new Date()), 12);
-    openFund(null, { name: s.name, emo: s.emo, category: s.category, target: s.target || Math.round(s.yearly / 50) * 50, due });
+    openFund(null, { name: s.name, icon: s.icon, category: s.category, target: s.target || Math.round(s.yearly / 50) * 50, due });
   });
 }
 
@@ -1083,23 +1122,28 @@ function askAmount({ title, hint = '', value = '', check = '', checked = false }
 }
 
 // finestra fondo
-let fundEditing = null;
+let fundEditing = null, fundPick = 'piggy';
+function renderFundIcons() {
+  $('#fdIcons').innerHTML = FUND_ICONS.map(n => `<button type="button" class="${n === fundPick ? 'on' : ''}" data-ic="${n}" aria-label="Icona ${n}">${ico(n)}</button>`).join('');
+}
+$('#fdIcons').onclick = e => { const b = e.target.closest('[data-ic]'); if (b) { fundPick = b.dataset.ic; renderFundIcons(); } };
 function openFund(id, preset = {}) {
   const f = id ? db.funds.find(x => x.id === id) : null;
   if (id && !f) return viewSavings();
   fundEditing = id; const v = f || preset;
   $('#fdTitle').textContent = f ? 'Modifica fondo' : 'Nuovo fondo';
-  $('#fdName').value = v.name || ''; $('#fdEmo').value = v.emo || '💰';
+  $('#fdName').value = v.name || '';
+  fundPick = v.icon || (v.category && CATS[v.category]?.ic) || 'piggy'; renderFundIcons();
   $('#fdTarget').value = v.target ? String(v.target).replace('.', ',') : '';
   $('#fdDue').value = v.due || ''; $('#fdAlloc').value = f ? String(f.allocated).replace('.', ',') : '';
-  $('#fdCat').innerHTML = `<option value="">Nessuna</option>` + EXPENSE_CATS.map(k => `<option value="${k}" ${v.category === k ? 'selected' : ''}>${cat(k).emo} ${cat(k).label}</option>`).join('');
+  $('#fdCat').innerHTML = `<option value="">Nessuna</option>` + EXPENSE_CATS.map(k => `<option value="${k}" ${v.category === k ? 'selected' : ''}>${cat(k).label}</option>`).join('');
   $('#fdDelete').style.display = f ? '' : 'none';
   $('#fundDialog').showModal(); setTimeout(() => $('#fdName').focus(), 60);
 }
 $('#fundForm').onsubmit = e => {
   e.preventDefault();
   const name = $('#fdName').value.trim(); if (!name) { $('#fdName').focus(); return toast('Dai un nome al fondo'); }
-  const data = { name, emo: $('#fdEmo').value.trim() || '💰', target: parseNum($('#fdTarget').value) || null, due: $('#fdDue').value || '', category: $('#fdCat').value, allocated: Math.max(parseNum($('#fdAlloc').value) || 0, 0), updated: Date.now() };
+  const data = { name, icon: fundPick, target: parseNum($('#fdTarget').value) || null, due: $('#fdDue').value || '', category: $('#fdCat').value, allocated: Math.max(parseNum($('#fdAlloc').value) || 0, 0), updated: Date.now() };
   if (fundEditing) {
     const f = db.funds.find(x => x.id === fundEditing);
     if (!f) { $('#fundDialog').close(); toast('Questo fondo è stato eliminato da un altro dispositivo'); return viewSavings(); }
@@ -1129,7 +1173,7 @@ function openRec(id) {
   $('#rName').value = r ? r.name : '';
   $('#rAmount').value = r ? String(Math.abs(r.amount)).replace('.', ',') : '';
   $('#rDay').value = r ? r.day || 1 : Math.min(new Date().getDate(), 28);
-  $('#rCat').innerHTML = EXPENSE_CATS.map(k => `<option value="${k}" ${(r ? r.category : 'subscriptions') === k ? 'selected' : ''}>${cat(k).emo} ${cat(k).label}</option>`).join('');
+  $('#rCat').innerHTML = EXPENSE_CATS.map(k => `<option value="${k}" ${(r ? r.category : 'subscriptions') === k ? 'selected' : ''}>${cat(k).label}</option>`).join('');
   $('#rActive').checked = r ? r.active : true;
   $('#rDelete').style.display = r ? '' : 'none';
   $('#recDialog').showModal();

@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Expenses</title>
   <meta name="description" content="Spese e budget personali">
-  <meta name="theme-color" content="#f59e0b">
+  <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -80,10 +82,8 @@
   <dialog id="fundDialog">
     <form id="fundForm" method="dialog">
       <div class="dlg-head"><h2 id="fdTitle">Fondo</h2><button type="button" class="icon-btn" id="fdClose" aria-label="Chiudi">✕</button></div>
-      <div class="row-emo">
-        <label>Icona <input id="fdEmo" maxlength="4" autocomplete="off"></label>
-        <label>Nome <input id="fdName" autocomplete="off" placeholder="es. Viaggio in Giappone"></label>
-      </div>
+      <label>Nome <input id="fdName" autocomplete="off" placeholder="es. Viaggio in Giappone"></label>
+      <div><span class="lbl-sm">Icona</span><div class="iconpick" id="fdIcons"></div></div>
       <div class="row2">
         <label>Obiettivo € <input id="fdTarget" inputmode="decimal" autocomplete="off" placeholder="facoltativo"></label>
         <label>Entro il mese <input id="fdDue" type="month"></label>
