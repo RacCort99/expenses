@@ -1,0 +1,44 @@
+rules_version = '2';
+// Regole di sicurezza di Expenses: da incollare in Firebase → Firestore Database → Regole.
+// Ogni "spazio" lo leggono e scrivono solo i suoi membri. Lo spazio personale ha come id
+// l'uid del proprietario. Per entrare in uno spazio condiviso serve il codice di invito.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /spaces/{spaceId} {
+      function signedIn() { return request.auth != null; }
+      function isMember() { return signedIn() && request.auth.uid in resource.data.members; }
+
+      // leggere: solo i membri (un documento che non esiste ancora si può controllare, per crearlo)
+      allow read: if isMember() || (signedIn() && resource == null);
+
+      // creare: solo con se stessi come proprietario e unico membro.
+      // Lo spazio personale ha come id il proprio uid (28 caratteri); gli spazi condivisi hanno
+      // un id casuale di 20 caratteri, così nessuno può occupare l'id personale di un altro.
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && (spaceId == request.auth.uid || spaceId.size() == 20);
+
+      // modificare (dati, nome, invito, uscire): solo i membri; il proprietario non si può togliere
+      allow update: if isMember()
+        && request.resource.data.owner == resource.data.owner
+        && resource.data.owner in request.resource.data.members;
+
+      // entrare con un invito: si aggiunge solo se stessi, e solo con il codice giusto
+      allow update: if signedIn()
+        && !(request.auth.uid in resource.data.members)
+        && resource.data.invite != null
+        && request.resource.data.joinCode == resource.data.invite
+        && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberInfo', 'joinCode']);
+
+      allow delete: if isMember() && request.auth.uid == resource.data.owner;
+
+      // copie giornaliere: solo i membri dello spazio
+      match /backups/{day} {
+        allow read, write: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/spaces/$(spaceId)).data.members;
+      }
+    }
+  }
+}

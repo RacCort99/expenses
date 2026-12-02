@@ -79,20 +79,24 @@ const cat = k => CATS[k] || CATS.other;
 const gcolor = k => GROUPS[cat(k).g].color;
 
 // ---------- Stato ----------
-const APP_VERSION = 10; // aumentala insieme a VERSION in sw.js
+const APP_VERSION = 11; // aumentala insieme a VERSION in sw.js
 const KEY = 'expenses-v1', OLD_KEY = 'gruzzolo-v1', DATA_VERSION = 5;
 // deleted: id → quando è stato cancellato; stamps: quando sono cambiati budget/entrate; local: impostazioni di questo dispositivo (non sincronizzate)
 const blank = () => ({ version: DATA_VERSION, transactions: [], budgets: {}, recurring: [], loans: [], funds: [], settings: {}, deleted: {}, stamps: {}, local: {} });
+// account: { uid, name, email, current: id spazio, spaces: [...] }, null = senza account
+const ACC_KEY = 'expenses-account';
+let acct = (() => { try { return JSON.parse(localStorage.getItem(ACC_KEY)); } catch { return null; } })();
+const storeKey = () => acct ? 'expenses:' + acct.current : KEY;
 let db = load();
 const ui = { view: 'home', month: ym(new Date()), q: '', cat: '', listMonth: '', limit: 200 };
 
 function load() {
-  for (const k of [KEY, OLD_KEY]) {
+  for (const k of acct ? [storeKey()] : [KEY, OLD_KEY]) {
     try { const d = JSON.parse(localStorage.getItem(k)); if (d && d.transactions) return migrate({ ...blank(), ...d, version: d.version || 1 }); } catch {}
   }
   return blank();
 }
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e) { toast('Errore nel salvataggio: ' + e.message); return false; } }
+function persist() { try { localStorage.setItem(storeKey(), JSON.stringify(db)); return true; } catch (e) { toast('Errore nel salvataggio: ' + e.message); return false; } }
 function save() { persist(); scheduleSync(); }
 
 // ---------- Migrazione dalle vecchie categorie ----------
@@ -323,8 +327,7 @@ function viewHome() {
   if (!db.transactions.length) {
     $('#main').innerHTML = `<div class="head"><h1>Benvenuto</h1></div>
       <div class="card empty"><p>Non ci sono ancora movimenti.</p>
-      <p>Aggiungine uno con il pulsante <b>+</b>, oppure importa lo storico da <b>Impostazioni → Ripristina da file</b>.</p>
-      <button class="primary" data-go="settings">Vai a Impostazioni</button></div>`;
+      ${(FIREBASE_CONFIG || FB) && !acct ? '<p>Hai già usato Expenses? Entra con Google e ritrovi i tuoi dati.</p><button class="primary" data-go="settings">Accedi con Google</button>' : '<p>Aggiungine uno con il pulsante <b>+</b>, oppure importa lo storico da <b>Impostazioni → Ripristina da file</b>.</p><button class="primary" data-go="settings">Vai a Impostazioni</button>'}</div>`;
     return;
   }
   const m = ui.month, s = summary(m), B = totalBudget();
@@ -349,7 +352,7 @@ function viewHome() {
   }).join('');
 
   $('#main').innerHTML = `
-    <div class="head"><h1>Riepilogo</h1><span class="grow"></span>${monthNav()}</div>
+    <div class="head"><h1>Riepilogo</h1>${acct && acct.spaces.length > 1 ? `<select class="spacesel" id="spaceSel" aria-label="Spazio">${acct.spaces.map(x => `<option value="${x.id}" ${x.id === acct.current ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : ''}<span class="grow"></span>${monthNav()}</div>
     <div class="grid wide-left two">
       <div class="card hero">
         <div class="lbl">Speso ${isCur ? 'finora' : 'nel mese'}</div>
@@ -378,6 +381,7 @@ function viewHome() {
       </div>
     </div>`;
   drawCharts();
+  if ($('#spaceSel')) $('#spaceSel').onchange = e => switchSpace(e.target.value);
 }
 function drawCharts() {
   const p = $('#paceChart'), y = $('#yearChart');
@@ -407,7 +411,7 @@ function viewList() {
     const c = cat(t.category);
     const refund = t.amount > 0 && !c.income;
     html += `<button class="tx" data-edit="${t.id}"><span class="emo" style="color:${gcolor(t.category)};background:${gcolor(t.category)}1a">${c.emo}</span>
-      <span class="mid"><span class="t">${esc(t.name || c.label)}</span><span class="s">${c.label}${t.recurringId ? ' · ricorrente' : ''}${refund ? ' · rimborso' : ''}</span></span>
+      <span class="mid"><span class="t">${esc(t.name || c.label)}</span><span class="s">${c.label}${isShared() && t.by ? ' · ' + esc(memberName(t.by)) : ''}${t.recurringId ? ' · ricorrente' : ''}${refund ? ' · rimborso' : ''}</span></span>
       <span class="a num ${t.amount > 0 ? 'pos' : ''}">${t.amount > 0 ? '+' : ''}${money(t.amount)}</span></button>`;
   }
   if (lastDay) html += '</div>';
@@ -510,20 +514,23 @@ function viewSettings() {
   $('#main').innerHTML = `
     <div class="head"><h1>Impostazioni</h1></div>
     <div class="grid two">
-      ${syncCard}
+      ${accountCardHtml()}
+      ${acct ? '' : syncCard}
       <div class="card"><div class="card-head"><h2>Backup su file</h2></div>
         <p class="note">Scarica tutti i dati in un file, oppure ripristinali da un file (anche quello importato dal tuo Excel).</p>
         <div class="stack"><button class="btn" id="exp">Scarica backup</button><label class="btn" style="cursor:pointer">Ripristina da file<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
         <p class="note">${db.transactions.length} movimenti su questo dispositivo.</p>
         <p class="note">Versione app: <b>${APP_VERSION}</b></p>
       </div>
-      <div class="card"><div class="card-head"><h2>Cancella dati</h2></div>
+      ${acct ? '' : `<div class="card"><div class="card-head"><h2>Cancella dati</h2></div>
         <p class="note">Elimina tutti i dati da questo dispositivo e lo scollega dalla sincronizzazione. I dati su Google Drive e i file scaricati restano.</p>
         <button class="danger" id="wipe" style="border:1px solid var(--bad)">Cancella tutti i dati</button>
-      </div>
+      </div>`}
     </div>`;
   persist();
-  if (on) {
+  bindAccountCard();
+  if (acct) { /* niente script Google con l'account */ }
+  else if (on) {
     $('#syncNow').onclick = () => sync();
     $('#copyLink').onclick = () => copyText(location.origin + location.pathname + '#sync=' + b64enc(JSON.stringify({ u: L.syncUrl, k: L.syncKey })));
     $('#unlink').onclick = () => { if (confirm('Scollegare questo dispositivo? I dati restano qui e su Drive, ma non verranno più sincronizzati.')) { delete L.syncUrl; delete L.syncKey; delete L.lastSync; persist(); setSync('off'); viewSettings(); } };
@@ -540,7 +547,7 @@ function viewSettings() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `expenses-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href);
   };
   $('#imp').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { importData(JSON.parse(await f.text())); } catch (err) { toast('File non valido: ' + err.message); } };
-  $('#wipe').onclick = () => { if (confirm('Cancellare davvero tutti i dati da questo dispositivo? Non si può annullare.')) { db = blank(); persist(); setSync('off'); toast('Dati cancellati'); render(); } };
+  if ($('#wipe')) $('#wipe').onclick = () => { if (confirm('Cancellare davvero tutti i dati da questo dispositivo? Non si può annullare.')) { db = blank(); persist(); setSync('off'); toast('Dati cancellati'); render(); } };
 }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); toast('Copiato ✓'); } catch { prompt('Copia questo testo:', t); }
@@ -748,6 +755,229 @@ document.addEventListener('click', e => {
   if (card) { ui.view = 'loan'; ui.loanId = card.dataset.loan; ui.showPaid = false; render(); scrollTo(0, 0); }
 });
 
+// ---------- Account e spazi (Firebase) ----------
+// Ognuno entra con il proprio account Google. Ogni "spazio" è un insieme di dati completo
+// (movimenti, budget, prestiti, risparmi): lo spazio Personale (id = uid) lo vede solo il
+// proprietario; uno spazio Famiglia lo vedono tutti i membri invitati.
+// In Firestore: spaces/{id} = { name, owner, members[], memberInfo{uid:{name,email}}, invite, v, z (dati compressi) }
+//               spaces/{id}/backups/{yyyy-mm-dd} = copia giornaliera (ultimi 60 giorni)
+const FIREBASE_CONFIG = null; // ← si incolla qui la configurazione del progetto Firebase
+const FB_VER = '10.12.2';
+let FB = null, acctUser = null, unwatch = null;
+const syncOn = () => !!acct || !!db.local.syncUrl;
+const isShared = () => !!acct && acct.current !== acct.uid;
+const curSpace = () => acct?.spaces?.find(s => s.id === acct.current);
+const memberName = uid => { const i = curSpace()?.memberInfo?.[uid]; return i ? (i.name || i.email || '').split(' ')[0] : ''; };
+function saveAcct() { try { acct ? localStorage.setItem(ACC_KEY, JSON.stringify(acct)) : localStorage.removeItem(ACC_KEY); } catch {} }
+
+async function zip(obj) {
+  const s = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function unzip(u8) {
+  const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(s).text());
+}
+
+/** Collegamento vero a Firebase (caricato solo quando serve, dal CDN di Google) */
+async function realFB() {
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [A, Au, F] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+  const app = A.initializeApp(FIREBASE_CONFIG), auth = Au.getAuth(app), D = F.getFirestore(app);
+  const ref = id => F.doc(D, 'spaces', id);
+  const meta = d => ({ name: d.name, owner: d.owner, members: d.members || [], memberInfo: d.memberInfo || {}, invite: d.invite || null, v: d.v || 0 });
+  try { await Au.getRedirectResult(auth); } catch {}
+  return {
+    onAuth: cb => Au.onAuthStateChanged(auth, u => cb(u && { uid: u.uid, name: u.displayName || u.email, email: u.email })),
+    async signIn() {
+      const p = new Au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try { await Au.signInWithPopup(auth, p); }
+      catch (e) { if (/popup-blocked|operation-not-supported/.test(e.code)) await Au.signInWithRedirect(auth, p); else throw e; }
+    },
+    signOut: () => Au.signOut(auth),
+    async get(id) { const s = await F.getDoc(ref(id)); return s.exists() ? { meta: meta(s.data()), z: s.data().z ? s.data().z.toUint8Array() : null } : null; },
+    async create(id, m) { const r = id ? ref(id) : F.doc(F.collection(D, 'spaces')); await F.setDoc(r, { ...m, v: 0 }); return r.id; },
+    async put(id, base, bytes, uid) {
+      return F.runTransaction(D, async tr => {
+        const s = await tr.get(ref(id)); const v = s.exists() ? s.data().v || 0 : 0;
+        if (v !== base) return { conflict: true, updated: v };
+        const nv = Math.max(Date.now(), v + 1);
+        tr.update(ref(id), { v: nv, z: F.Bytes.fromUint8Array(bytes), by: uid });
+        return { ok: true, updated: nv };
+      });
+    },
+    async backup(id, day, bytes) {
+      await F.setDoc(F.doc(D, 'spaces', id, 'backups', day), { z: F.Bytes.fromUint8Array(bytes), at: Date.now() });
+      const all = await F.getDocs(F.collection(D, 'spaces', id, 'backups'));
+      const old = all.docs.map(d => d.id).sort().reverse().slice(60);
+      await Promise.all(old.map(k => F.deleteDoc(F.doc(D, 'spaces', id, 'backups', k))));
+    },
+    async backups(id) { const all = await F.getDocs(F.collection(D, 'spaces', id, 'backups')); return all.docs.map(d => d.id).sort().reverse(); },
+    async getBackup(id, day) { const s = await F.getDoc(F.doc(D, 'spaces', id, 'backups', day)); return s.exists() ? s.data().z.toUint8Array() : null; },
+    async list(uid) { const r = await F.getDocs(F.query(F.collection(D, 'spaces'), F.where('members', 'array-contains', uid))); return r.docs.map(d => ({ id: d.id, ...meta(d.data()) })); },
+    watch: (id, cb) => F.onSnapshot(ref(id), s => { if (s.exists()) cb(meta(s.data())); }, () => {}),
+    setInvite: (id, code) => F.updateDoc(ref(id), { invite: code }),
+    join: (id, code, uid, info) => F.updateDoc(ref(id), { members: F.arrayUnion(uid), ['memberInfo.' + uid]: info, joinCode: code }),
+    leave: (id, uid) => F.updateDoc(ref(id), { members: F.arrayRemove(uid), ['memberInfo.' + uid]: F.deleteField() }),
+    rename: (id, name) => F.updateDoc(ref(id), { name }),
+  };
+}
+
+// stato dell'accesso: si aspetta il primo responso di Firebase, poi vale sempre quello attuale
+let authKnown = false; const authWaiters = [];
+const authNow = () => authKnown ? Promise.resolve(acctUser) : new Promise(r => authWaiters.push(r));
+/** Avvia il collegamento agli account. adapter: per i test si può passare un Firebase finto */
+async function startAccount(adapter) {
+  try { FB = adapter || await realFB(); }
+  catch (e) { if (acct) setSync('error', navigator.onLine ? 'impossibile caricare Firebase' : 'sei offline, riprovo dopo'); return; }
+  FB.onAuth(async u => {
+    acctUser = u; authKnown = true; authWaiters.splice(0).forEach(r => r(u));
+    if (!u) { if (acct) setSync('error', 'accesso scaduto: entra di nuovo da Impostazioni'); else if (ui.view === 'settings' || !db.transactions.length) render(); return; }
+    try { await onLogin(u); } catch (e) { setSync('error', e.message); }
+  });
+}
+async function onLogin(u) {
+  if (!acct || acct.uid !== u.uid) {
+    // primo accesso su questo dispositivo: i dati locali diventano lo spazio Personale
+    if (acct) { // su questo dispositivo era entrata un'altra persona: non le passo i suoi dati
+      for (const k of Object.keys(localStorage)) if (k.startsWith('expenses:')) localStorage.removeItem(k);
+      db = blank();
+    }
+    if (!(await FB.get(u.uid))) await FB.create(u.uid, { name: 'Personale', owner: u.uid, members: [u.uid], memberInfo: { [u.uid]: { name: u.name, email: u.email } } });
+    const local = db; delete local.local.syncUrl; delete local.local.syncKey; delete local.local.pendingKey; delete local.local.lastSync; delete local.local.remoteCount;
+    acct = { uid: u.uid, name: u.name, email: u.email, current: u.uid, spaces: [] }; saveAcct();
+    db = local; persist(); try { localStorage.removeItem(KEY); } catch {}
+    toast(`Ciao ${u.name.split(' ')[0]}! I tuoi dati sono nello spazio Personale`);
+  }
+  await refreshSpaces();
+  const pj = sessionStorage.getItem('expenses-join'); if (pj) { sessionStorage.removeItem('expenses-join'); await joinSpace(...pj.split('.')); }
+  if (!acct.spaces.some(s => s.id === acct.current)) { acct.current = acct.uid; saveAcct(); db = load(); }
+  watchSpace(); await sync(); render();
+}
+async function refreshSpaces() {
+  acct.spaces = (await FB.list(acct.uid)).sort((a, b) => (a.id === acct.uid ? -1 : b.id === acct.uid ? 1 : a.name.localeCompare(b.name)));
+  saveAcct();
+}
+function watchSpace() {
+  if (unwatch) unwatch();
+  unwatch = FB.watch(acct.current, m => {
+    const s = curSpace(); if (s) { Object.assign(s, m); saveAcct(); }
+    if (m.v && m.v !== db.local.remoteV) scheduleSync(300); // un altro dispositivo o un familiare ha salvato
+  });
+}
+async function remoteGet() {
+  if (!acct) return call({ action: 'get' });
+  if (!FB) throw new Error(navigator.onLine ? 'collegamento in corso…' : 'sei offline, riprovo dopo');
+  if (!(await authNow())) throw new Error('accedi di nuovo da Impostazioni');
+  const s = await FB.get(acct.current);
+  if (!s) throw new Error('spazio non trovato: forse sei stato rimosso');
+  return { data: s.z ? await unzip(s.z) : null, updated: s.meta.v };
+}
+async function remotePut(base, data) {
+  if (!acct) return call({ action: 'put', base, data });
+  const bytes = await zip(data);
+  const r = await FB.put(acct.current, base, bytes, acct.uid);
+  if (r.ok) {
+    db.local.remoteV = r.updated;
+    const day = today();
+    if (db.local.backupDay !== day) { db.local.backupDay = day; FB.backup(acct.current, day, bytes).catch(() => { delete db.local.backupDay; }); }
+  }
+  return r;
+}
+async function signIn() {
+  if (!FB) return toast('Collegamento in corso, riprova tra un attimo');
+  try { await FB.signIn(); } catch (e) { if (!/popup-closed|cancelled/.test(e.code || '')) toast('Accesso non riuscito: ' + (e.message || e)); }
+}
+async function signOutAll() {
+  if (!confirm('Uscire dall\'account? Da questo dispositivo vengono tolte le copie locali; i dati restano nel cloud e li ritrovi quando rientri.')) return;
+  if (unwatch) unwatch(); unwatch = null;
+  try { await FB.signOut(); } catch {}
+  for (const k of Object.keys(localStorage)) if (k.startsWith('expenses:')) localStorage.removeItem(k);
+  acct = null; saveAcct(); db = blank(); persist(); setSync('off'); ui.view = 'home'; render();
+}
+async function switchSpace(id) {
+  if (!acct || id === acct.current) return;
+  persist(); acct.current = id; saveAcct(); db = load(); delete db.local.remoteV;
+  ui.month = ym(new Date()); render(); watchSpace(); await sync(); runRecurring(true); render();
+  toast('Spazio: ' + (curSpace()?.name || ''));
+}
+async function createFamily() {
+  const name = prompt('Nome dello spazio condiviso', 'Famiglia'); if (!name) return;
+  try {
+    const id = await FB.create(null, { name: name.trim(), owner: acct.uid, members: [acct.uid], memberInfo: { [acct.uid]: { name: acct.name, email: acct.email } }, invite: randomKey().slice(0, 20) });
+    await refreshSpaces(); await switchSpace(id); ui.view = 'settings'; render();
+  } catch (e) { toast('Non riuscito: ' + e.message); }
+}
+async function inviteLink() {
+  const s = curSpace(); if (!s) return;
+  let code = s.invite; if (!code) { code = randomKey().slice(0, 20); await FB.setInvite(s.id, code); s.invite = code; saveAcct(); }
+  copyText(`${location.origin}${location.pathname}#join=${s.id}.${code}`);
+}
+async function joinSpace(id, code) {
+  try {
+    if (!acct.spaces.some(s => s.id === id)) await FB.join(id, code, acct.uid, { name: acct.name, email: acct.email });
+    await refreshSpaces();
+    if (!acct.spaces.some(s => s.id === id)) throw new Error('invito non valido o scaduto');
+    await switchSpace(id); toast('Sei entrato in ' + (curSpace()?.name || 'uno spazio condiviso'));
+  } catch (e) { toast('Invito non riuscito: ' + (e.message || e)); }
+}
+async function leaveSpace() {
+  const s = curSpace(); if (!s || s.id === acct.uid) return;
+  if (!confirm(`Uscire da "${s.name}"? Non vedrai più i suoi dati (restano agli altri membri).`)) return;
+  try { await FB.leave(s.id, acct.uid); localStorage.removeItem('expenses:' + s.id); await refreshSpaces(); await switchSpace(acct.uid); ui.view = 'settings'; render(); }
+  catch (e) { toast('Non riuscito: ' + e.message); }
+}
+async function restoreBackup() {
+  try {
+    const days = await FB.backups(acct.current); if (!days.length) return toast('Nessuna copia giornaliera ancora');
+    const day = prompt('Copie disponibili:\n' + days.slice(0, 15).join('\n') + '\n\nScrivi la data da ripristinare (AAAA-MM-GG)', days[0]); if (!day) return;
+    const z = await FB.getBackup(acct.current, day.trim()); if (!z) return toast('Copia non trovata');
+    importData(await unzip(z));
+  } catch (e) { toast('Ripristino non riuscito: ' + e.message); }
+}
+function readJoinLink() {
+  const m = location.hash.match(/join=([\w-]+)\.([\w-]+)/); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  ui.view = 'settings';
+  if (acct && FB && acctUser) joinSpace(m[1], m[2]);
+  else { sessionStorage.setItem('expenses-join', m[1] + '.' + m[2]); toast('Entra con Google per accettare l\'invito'); }
+}
+function accountCardHtml() {
+  if (!FIREBASE_CONFIG && !FB) return '';
+  if (!acct) return `
+      <div class="card"><div class="card-head"><h2>Account</h2></div>
+        <p class="note" style="margin-top:-6px">Entra con il tuo account Google: i dati si salvano nel cloud e li ritrovi su ogni dispositivo. Ognuno della famiglia usa il proprio account e i propri dati restano privati.</p>
+        ${sessionStorage.getItem('expenses-join') ? '<p class="note"><b>Hai un invito in sospeso:</b> entra per accettarlo.</p>' : ''}
+        <button class="primary" id="accIn">Accedi con Google</button>
+        <p class="note">I dati che hai già su questo dispositivo vengono spostati nel tuo spazio Personale.</p>
+      </div>`;
+  const s = curSpace(), shared = isShared(), members = s ? s.members.map(m => s.memberInfo?.[m]?.name || s.memberInfo?.[m]?.email || 'membro') : [];
+  return `
+      <div class="card"><div class="card-head"><h2>Account</h2><span class="sub" id="syncStatus">${syncText()}</span></div>
+        <div class="acc"><span class="avatar">${esc((acct.name || '?').slice(0, 1).toUpperCase())}</span><div><b>${esc(acct.name)}</b><span>${esc(acct.email || '')}</span></div></div>
+        ${syncState.s === 'error' ? `<p class="note bad"><b>Problema:</b> ${esc(syncState.msg)}</p>` : ''}
+        <div class="stack" style="margin-top:12px"><button class="btn" id="syncNow">Sincronizza ora</button><button class="btn" id="bkRestore">Ripristina una copia giornaliera</button><button class="danger" id="accOut">Esci</button></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Spazi</h2></div>
+        <div class="spaces">${acct.spaces.map(x => `<button class="space ${x.id === acct.current ? 'on' : ''}" data-space="${x.id}">
+          <span class="emo">${ico(x.id === acct.uid ? 'home' : 'heart')}</span>
+          <span class="mid"><b>${esc(x.name)}</b><span>${x.id === acct.uid ? 'solo tu' : x.members.length + ' membri'}</span></span>
+          ${x.id === acct.current ? ico('check') : ''}</button>`).join('')}</div>
+        ${shared ? `<p class="note">Membri: ${members.map(esc).join(', ')}. Accanto a ogni movimento compare chi l'ha inserito.</p>
+          <div class="stack"><button class="primary" id="spInvite">Copia link di invito</button>${s.owner !== acct.uid ? '<button class="danger" id="spLeave">Esci da questo spazio</button>' : ''}</div>
+          <p class="note">Manda il link a chi vuoi invitare: lo apre, entra con il suo account Google ed è dentro.</p>`
+        : `<button class="btn" id="spNew" style="margin-top:4px">+ Crea spazio Famiglia</button>
+          <p class="note">Uno spazio condiviso per le spese di casa: inviti tua mamma o altri familiari con un link. Il tuo spazio Personale resta privato.</p>`}
+      </div>`;
+}
+function bindAccountCard() {
+  const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+  on('#accIn', signIn); on('#accOut', signOutAll); on('#spNew', createFamily); on('#spInvite', inviteLink); on('#spLeave', leaveSpace);
+  on('#bkRestore', restoreBackup);
+  if (acct) on('#syncNow', () => sync());
+  document.querySelectorAll('[data-space]').forEach(b => b.onclick = () => switchSpace(b.dataset.space));
+}
+
 // ---------- Import / export ----------
 function exportData() { const { local, ...rest } = db; return { app: 'expenses', exportedAt: new Date().toISOString(), ...rest }; }
 function importData(d) {
@@ -774,10 +1004,10 @@ function syncText() {
 }
 function setSync(s, msg = '') {
   syncState = { s, msg };
-  $('#syncDot').dataset.s = db.local.syncUrl ? s : 'off';
+  $('#syncDot').dataset.s = syncOn() ? s : 'off';
   const el = $('#syncStatus'); if (el) el.innerHTML = syncText();
 }
-function scheduleSync(ms = 1500) { if (!db.local.syncUrl) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms); }
+function scheduleSync(ms = 1500) { if (!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms); }
 async function call(body) {
   let r;
   try { r = await fetch(db.local.syncUrl, { method: 'POST', body: JSON.stringify({ ...body, key: db.local.syncKey }) }); }
@@ -820,7 +1050,7 @@ function mergeData(a, b) {
 let syncRun = null;
 /** Avvia una sincronizzazione (o restituisce quella già in corso). Risolve con { ok, error } */
 function sync() {
-  if (!db.local.syncUrl) return Promise.resolve({ ok: false, error: 'non collegato' });
+  if (!syncOn()) return Promise.resolve({ ok: false, error: 'non collegato' });
   if (syncRun) { syncQueued = true; return syncRun; }
   syncRun = doSync().finally(() => { syncRun = null; if (syncQueued) { syncQueued = false; scheduleSync(300); } });
   return syncRun;
@@ -844,7 +1074,7 @@ async function doSync() {
   try {
     let changed = false;
     for (let attempt = 0; attempt < 4; attempt++) {
-      const r = await call({ action: 'get' });
+      const r = await remoteGet();
       const before = JSON.stringify(payload(db));
       if (r.data) {
         const m = mergeData(db, r.data);
@@ -855,7 +1085,7 @@ async function doSync() {
       persist();
       const out = payload(db);
       if (r.data && JSON.stringify(out) === JSON.stringify(payload(r.data))) { db.local.remoteCount = out.transactions.length; break; } // Drive è già aggiornato
-      const p = await call({ action: 'put', base: r.updated || 0, data: out });
+      const p = await remotePut(r.updated || 0, out);
       if (!p.conflict) { db.local.remoteCount = out.transactions.length; break; } // altrimenti un altro dispositivo ha salvato nel frattempo: riunisco e riprovo
     }
     db.local.lastSync = Date.now(); persist(); setSync('ok');
@@ -1269,7 +1499,7 @@ $('#txForm').onsubmit = e => {
   if (!v) { $('#fAmount').focus(); return toast('Inserisci un importo'); }
   const positive = kind === 'income' || $('#fRefund').checked;
   const data = { date: $('#fDate').value, category: selCat, name: $('#fName').value.trim(), amount: Math.round((positive ? Math.abs(v) : -Math.abs(v)) * 100) / 100, updated: Date.now() };
-  if (editing) Object.assign(editing, data); else db.transactions.push({ id: uid(), created: Date.now(), ...data });
+  if (editing) Object.assign(editing, data); else db.transactions.push({ id: uid(), created: Date.now(), ...data, ...(isShared() ? { by: acct.uid } : {}) });
   if (kind === 'expense') lastExpenseCat = selCat;
   save(); $('#txDialog').close(); toast(editing ? 'Movimento aggiornato' : 'Salvato ✓'); render();
 };
@@ -1289,11 +1519,13 @@ document.addEventListener('keydown', e => { if (e.key === 'n' && !e.ctrlKey && !
 // Avvio
 if (persist()) try { localStorage.removeItem(OLD_KEY); } catch {} // salva subito l'eventuale migrazione
 runRecurring();
-readSyncLink();
-addEventListener('hashchange', () => { if (/sync=/.test(location.hash)) { readSyncLink(); render(); } });
+if (!acct) readSyncLink();
+readJoinLink();
+addEventListener('hashchange', () => { if (/sync=/.test(location.hash) && !acct) { readSyncLink(); render(); } if (/join=/.test(location.hash)) { readJoinLink(); render(); } });
 render();
-setSync(db.local.syncUrl ? 'ok' : 'off');
-if (db.local.syncUrl) sync();
+setSync(syncOn() ? 'ok' : 'off');
+if (FIREBASE_CONFIG) startAccount();     // con l'account la sincronizzazione parte dopo l'accesso
+else if (db.local.syncUrl) sync();
 // sincronizza quando torni sull'app, quando torna la rete e ogni 2 minuti mentre è aperta
 addEventListener('online', () => scheduleSync(200));
 document.addEventListener('visibilitychange', () => {

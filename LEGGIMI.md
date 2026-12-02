@@ -72,9 +72,33 @@ Nella sezione **Risparmi** inserisci quanto hai sul conto risparmi e lo dividi i
 - **Fondo**: nome, obiettivo e mese entro cui ti servono i soldi. L'app calcola quanto mettere da parte al mese per arrivarci.
 - **+ Metti da parte** sposta soldi liberi nel fondo. Se sono soldi nuovi che versi sul conto, spunta la casella e aumenta anche il saldo.
 - **− Usa** toglie soldi dal fondo e dal saldo; se vuoi, li registra anche come spesa.
-- **⚡ Distribuisci** riempie in automatico i fondi con i soldi liberi, partendo dalle scadenze più vicine.
+- **Distribuisci** riempie in automatico i fondi con i soldi liberi, partendo dalle scadenze più vicine.
 - **Stima**: quanto puoi mettere da parte al mese (entrate medie − spese variabili medie − spese fisse ricorrenti attive), se basta per i tuoi obiettivi e quanto avrai tra 6 e 12 mesi.
 - **Suggerimenti**: fondi proposti in base a quanto hai speso negli ultimi 12 mesi in viaggi, regali, auto…, più un fondo emergenza pari a 3 mesi di spese.
+
+## 7. Account e famiglia (Firebase)
+
+Con gli account ognuno entra con **il proprio account Google** e ritrova i suoi dati su ogni dispositivo. Ognuno ha uno spazio **Personale** che vede solo lui; in più si possono creare spazi condivisi (es. **Famiglia**) e invitare altre persone con un link. I dati restano anche sul dispositivo, quindi l'app funziona offline.
+
+### Configurazione (una volta sola, la fa il proprietario dell'app)
+
+1. Vai su https://console.firebase.google.com, **Crea un progetto** (es. "expenses"). Google Analytics non serve: puoi disattivarlo.
+2. **Build → Authentication → Inizia → Metodo di accesso → Google**: attivalo, scegli la tua email come email di assistenza e salva.
+3. Sempre in Authentication: **Impostazioni → Domini autorizzati → Aggiungi dominio** e scrivi `raccort99.github.io`.
+4. **Build → Firestore Database → Crea database**: posizione in Europa (es. `eur3`), modalità **produzione**.
+5. In Firestore apri **Regole**, cancella tutto, incolla il contenuto del file `firestore.rules` di questa cartella e premi **Pubblica**.
+6. **Impostazioni progetto (rotellina) → Le tue app → icona `</>` (Web)**: dai un nome (es. "Expenses"), *non* serve Firebase Hosting. Copia l'oggetto `firebaseConfig` che compare.
+7. Incolla quell'oggetto in `app.js` al posto di `const FIREBASE_CONFIG = null;` e pubblica. (La configurazione web di Firebase non è segreta: a proteggere i dati sono le regole del punto 5.)
+
+Il piano gratuito di Firebase (Spark) basta ampiamente: niente carta di credito.
+
+### Come si usa
+
+- **Impostazioni → Accedi con Google.** Al primo accesso i dati già presenti sul dispositivo vengono spostati nel tuo spazio Personale.
+- **Impostazioni → Spazi → + Crea spazio Famiglia**, poi **Copia link di invito** e mandalo a chi vuoi. Chi lo apre entra con il *suo* account Google ed è dentro.
+- In alto nel Riepilogo scegli in quale spazio sei. Negli spazi condivisi accanto a ogni movimento compare chi l'ha inserito.
+- Ogni giorno resta una copia dei dati (ultimi 60 giorni): **Impostazioni → Ripristina una copia giornaliera**.
+- **Esci** toglie i dati dal dispositivo (restano nel cloud): utile se il telefono lo usa anche qualcun altro.
 
 ## Aggiornare l'app
 

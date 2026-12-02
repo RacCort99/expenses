@@ -348,3 +348,17 @@ h2.sec { margin: 26px 2px 10px; font-size: .72rem; text-transform: uppercase; le
 .sugg .emo { width: 34px; height: 34px; background: var(--raised); color: var(--ink-2); }
 .sugg .mid b { display: block; font-weight: 500; }
 .sugg .mid .s { display: block; font-size: .76rem; color: var(--muted); }
+
+/* ---------- account e spazi ---------- */
+.acc { display: flex; align-items: center; gap: 12px; }
+.acc .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 650; }
+.acc b { display: block; font-weight: 600; }
+.acc span:not(.avatar) { display: block; font-size: .8rem; color: var(--muted); }
+.spaces { display: grid; gap: 6px; margin-bottom: 10px; }
+.space { display: grid; grid-template-columns: 34px 1fr 18px; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: none; text-align: left; width: 100%; }
+.space .emo { width: 34px; height: 34px; background: var(--raised); color: var(--ink-2); }
+.space .mid b { display: block; font-weight: 550; }
+.space .mid span { display: block; font-size: .76rem; color: var(--muted); }
+.space.on { border-color: var(--accent); }
+.space.on > .ico { color: var(--accent); }
+.spacesel { background: var(--raised); border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 550; font-size: .85rem; color: var(--ink); }
